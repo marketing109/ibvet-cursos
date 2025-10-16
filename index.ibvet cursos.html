@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursos IBVET - Plataforma de E-learning</title>
+    <link id="favicon" rel="icon" type="image/x-icon" href="https://placehold.co/32x32/111827/FFFFFF?text=I">
+    
+    <!-- Tailwind CSS: Biblioteca para estilos rápidos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons: Biblioteca de ícones -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts: Inter (Fonte principal do site) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos personalizados e variáveis de cor */
+        :root {
+            --primary-color: #3b82f6; /* Azul vibrante */
+            --primary-color-dark: #2563eb;
+            --primary-color-light: #60a5fa;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030712; /* Cor de fundo quase preta */
+            color: #e5e7eb; /* Cor de texto cinza claro */
+        }
+        
+        /* Estilo para campos de formulário */
+        .form-input, .form-textarea, .form-select {
+            background-color: #1f2937; /* Cinza escuro */
+            border-color: #4b5563; /* Cinza médio */
+            color: #e5e7eb;
+        }
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: #6b7280;
+        }
+
+        .bg-primary { background-color: var(--primary-color); }
+        .hover\:bg-primary-dark:hover { background-color: var(--primary-color-dark); }
+        .text-primary { color: var(--primary-color); }
+        
+        /* Animação para elementos aparecerem ao rolar a página */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .animate-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Efeito de vidro para os ícones redondos */
+        .glass-effect {
+            background: rgba(31, 41, 55, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Efeito de brilho ao passar o mouse */
+        .shine-effect::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 75%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg);
+            transition: left 0.75s ease-in-out;
+        }
+        .group:hover .shine-effect::before {
+            left: 150%;
+        }
+        
+        /* Estilos para os cards dos cursos */
+        .course-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .course-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+        .course-tag {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: white;
+        }
+        .tag-promocao { background-color: #e11d48; } /* Rose-600 */
+        .tag-novo { background-color: #2563eb; } /* Blue-600 */
+        .tag-mais-vendido { background-color: #f97316; } /* Orange-500 */
+        .tag-gratuito { background-color: #16a34a; } /* Green-600 */
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+        .loader {
+            border: 4px solid #ffffff40;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header (Cabeçalho) -->
+    <header class="bg-gray-900/70 backdrop-blur-sm fixed top-0 left-0 right-0 z-50 border-b border-gray-700/50">
+        <div class="container mx-auto px-4 sm:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- INÍCIO DA ALTERAÇÃO 1: Remoção da Logo -->
+                <!-- A div da logo foi removida daqui -->
+                <!-- FIM DA ALTERAÇÃO 1 -->
+                
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" class="nav-link text-gray-300 hover:text-primary font-semibold transition-colors" data-target="main-panel">Início</a>
+                    <a href="#" class="nav-link text-gray-300 hover:text-primary font-semibold transition-colors" data-target="nossos-cursos-panel">Nossos Cursos</a>
+                </nav>
+
+                <div class="flex items-center gap-4 ml-auto"> <!-- Adicionado ml-auto para alinhar à direita -->
+                    <div id="auth-container" class="flex items-center">
+                         <!-- INÍCIO DA ALTERAÇÃO 2: Remoção do Botão de Login -->
+                         <!-- O <button id="login-btn"> foi removido daqui -->
+                         <!-- FIM DA ALTERAÇÃO 2 -->
+                         <div id="user-menu" class="hidden relative">
+                             <button id="user-btn" class="flex items-center space-x-2 text-white font-semibold py-2 px-4 rounded-lg hover:bg-gray-800">
+                                 <span id="user-name" class="max-w-[100px] sm:max-w-xs truncate"></span>
+                                 <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                             </button>
+                             <div id="logout-menu" class="hidden absolute right-0 mt-2 w-48 bg-gray-800 rounded-md shadow-lg py-1 ring-1 ring-black ring-opacity-20">
+                                 <a href="#" id="logout-btn" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Sair</a>
+                             </div>
+                         </div>
+                    </div>
+                    <!-- Ícone de notificações (escondido por padrão) -->
+                    <div id="notification-bell" class="hidden">
+                        <button class="text-gray-400 hover:text-white">
+                            <i data-lucide="bell" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                     <!-- Botão do Menu para Celular -->
+                    <div class="md:hidden">
+                        <button id="mobile-menu-btn" class="text-gray-300 hover:text-white">
+                            <i data-lucide="menu" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Menu de Navegação para Celular -->
+        <div id="mobile-menu" class="hidden md:hidden bg-gray-900 border-t border-gray-700">
+            <a href="#" class="nav-link block text-gray-300 hover:bg-gray-800 px-4 py-3 font-semibold" data-target="main-panel">Início</a>
+            <a href="#" class="nav-link block text-gray-300 hover:bg-gray-800 px-4 py-3 font-semibold" data-target="nossos-cursos-panel">Nossos Cursos</a>
+        </div>
+    </header>
+
+    <main class="pt-16">
+        <!-- PAINEL PRINCIPAL (Visível por padrão) -->
+        <div id="main-panel">
+            <!-- Seção Hero (Banner principal) -->
+            <section class="relative bg-gray-900">
+                <div class="absolute inset-0">
+                    <img src="https://res.cloudinary.com/dvkd7amrv/image/upload/v1729112938/bg-cursos-hero_u5svc6.jpg" alt="Fundo com animais e veterinários" class="w-full h-full object-cover opacity-20">
+                    <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/80 to-transparent"></div>
+                </div>
+                <div class="relative container mx-auto px-4 sm:px-8 py-24 md:py-32">
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div class="text-center md:text-left">
+                            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight">Seja bem-vindo à nossa <span class="text-primary">plataforma de e-learning</span></h1>
+                        </div>
+                        <div class="flex justify-center">
+                            <img src="https://res.cloudinary.com/dvkd7amrv/image/upload/v1729112937/hero-image-cursos_u4dcdh.png" alt="Veterinárias com animais" class="max-w-sm w-full">
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Seção de Ícones/Atalhos -->
+            <section class="bg-gray-900 relative">
+                <div class="container mx-auto px-4 sm:px-8 py-16 -mt-16 relative z-10">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                        <a href="#" class="group animate-on-scroll tab-button" data-target="meus-cursos-panel">
+                            <div class="mx-auto glass-effect rounded-full h-28 w-28 flex items-center justify-center shadow-lg relative overflow-hidden shine-effect">
+                                <i data-lucide="book-marked" class="h-12 w-12 text-primary transition-transform duration-300 group-hover:scale-110"></i>
+                            </div>
+                            <h3 class="mt-4 font-semibold text-gray-200">MEUS CURSOS</h3>
+                        </a>
+                        <a href="#" class="group animate-on-scroll tab-button" style="transition-delay: 100ms;" data-target="desempenho-panel">
+                            <div class="mx-auto glass-effect rounded-full h-28 w-28 flex items-center justify-center shadow-lg relative overflow-hidden shine-effect">
+                                <i data-lucide="award" class="h-12 w-12 text-primary transition-transform duration-300 group-hover:scale-110"></i>
+                            </div>
+                            <h3 class="mt-4 font-semibold text-gray-200">MEU DESEMPENHO</h3>
+                        </a>
+                        <a href="#" class="group animate-on-scroll tab-button" style="transition-delay: 200ms;" data-target="suporte-panel">
+                            <div class="mx-auto glass-effect rounded-full h-28 w-28 flex items-center justify-center shadow-lg relative overflow-hidden shine-effect">
+                                <i data-lucide="message-circle-question" class="h-12 w-12 text-primary transition-transform duration-300 group-hover:scale-110"></i>
+                            </div>
+                            <h3 class="mt-4 font-semibold text-gray-200">SUPORTE A DÚVIDAS</h3>
+                        </a>
+                        <a href="#" class="group animate-on-scroll tab-button" style="transition-delay: 300ms;" data-target="sobre-panel">
+                            <div class="mx-auto glass-effect rounded-full h-28 w-28 flex items-center justify-center shadow-lg relative overflow-hidden shine-effect">
+                                <i data-lucide="building-2" class="h-12 w-12 text-primary transition-transform duration-300 group-hover:scale-110"></i>
+                            </div>
+                            <h3 class="mt-4 font-semibold text-gray-200">SOBRE NÓS</h3>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- PAINEL MEU DESEMPENHO (Escondido por padrão) -->
+        <div id="desempenho-panel" class="hidden container mx-auto px-4 sm:px-8 py-12">
+            <button class="back-to-main-btn mb-8 inline-flex items-center gap-2 text-primary hover:text-primary-light font-semibold transition-colors">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                Voltar ao Início
+            </button>
+            <h1 class="text-3xl font-bold text-white mb-8">MEU DESEMPENHO</h1>
+
+            <!-- Informações do Perfil -->
+            <div class="flex items-center gap-6 mb-12">
+                <img id="desempenho-user-avatar" src="https://i.pravatar.cc/150?u=aluno" alt="Foto do Aluno" class="w-24 h-24 rounded-full border-4 border-gray-700">
+                <div>
+                    <h2 id="desempenho-user-name" class="text-2xl font-bold text-white">Carregando...</h2>
+                    <p class="text-gray-400">Progresso geral</p>
+                    <div class="w-full bg-gray-700 rounded-full h-2.5 mt-2">
+                        <div id="desempenho-progress-bar" class="bg-primary h-2.5 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estatísticas -->
+            <div id="desempenho-stats-container" class="mb-12">
+                <!-- Conteúdo dinâmico aqui -->
+            </div>
+
+            <!-- Medalhas e Emblemas -->
+            <div class="mb-12">
+                <h3 class="text-xl font-semibold text-white mb-6 flex items-center gap-3"><i data-lucide="medal" class="w-6 h-6 text-primary"></i>MEDALHAS E EMBLEMAS</h3>
+                <p class="text-gray-500 italic">Funcionalidade em desenvolvimento.</p>
+            </div>
+        </div>
+
+        <!-- PAINEL NOSSOS CURSOS (Loja, escondido por padrão) -->
+        <div id="nossos-cursos-panel" class="hidden container mx-auto px-4 sm:px-8 py-12">
+             <button class="back-to-main-btn mb-8 inline-flex items-center gap-2 text-primary hover:text-primary-light font-semibold transition-colors">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                Voltar ao Início
+            </button>
+            <h1 class="text-3xl font-bold text-white mb-8">CURSOS ONLINE</h1>
+
+            <div class="flex items-center gap-4 mb-8">
+                <label for="category-filter" class="font-semibold text-gray-300">Filtrar por:</label>
+                <select id="category-filter" class="form-select rounded-md max-w-xs">
+                    <option value="all">Todas as Categorias</option>
+                    <!-- Categorias serão inseridas aqui via JS -->
+                </select>
+            </div>
+
+            <!-- Grid de Cursos (será preenchido dinamicamente) -->
+            <div id="courses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Loader -->
+                <div class="col-span-full flex justify-center items-center h-64">
+                    <div class="loader"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PAINEL DETALHES DO CURSO (Escondido por padrão) -->
+        <div id="curso-detalhes-panel" class="hidden container mx-auto px-4 sm:px-8 py-12">
+            <!-- Conteúdo será preenchido dinamicamente -->
+        </div>
+        
+        <!-- PAINEL MEUS CURSOS (Escondido por padrão) -->
+        <div id="meus-cursos-panel" class="hidden container mx-auto px-4 sm:px-8 py-12">
+            <button class="back-to-main-btn mb-8 inline-flex items-center gap-2 text-primary hover:text-primary-light font-semibold transition-colors">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                Voltar ao Início
+            </button>
+            <div class="flex items-center gap-4 mb-8">
+                <i data-lucide="book-marked" class="w-8 h-8 text-primary"></i>
+                <h1 class="text-3xl font-bold text-white">MEUS CURSOS</h1>
+            </div>
+            
+            <!-- Cards de resumo (serão preenchidos dinamicamente) -->
+            <div id="my-courses-summary" class="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-700 rounded-lg overflow-hidden mb-8">
+                <!-- Conteúdo dinâmico -->
+            </div>
+
+            <!-- Tabela/Lista de cursos (será preenchida dinamicamente) -->
+            <div id="my-courses-list-container" class="bg-gray-800 rounded-lg">
+                <div class="hidden md:grid grid-cols-4 gap-4 p-4 border-b border-gray-700 font-bold text-gray-400 text-sm">
+                    <div class="col-span-2">Curso</div>
+                    <div class="text-center">Progresso</div>
+                    <div class="text-center">Ações</div>
+                </div>
+                <div id="my-courses-list-content">
+                    <!-- Conteúdo dinâmico ou mensagem de "nenhum curso" -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Outros painéis (Suporte, Sobre) - conteúdo a ser adicionado -->
+        <div id="suporte-panel" class="hidden"></div>
+        <div id="sobre-panel" class="hidden"></div>
+
+    </main>
+    
+    <!-- INÍCIO DA ALTERAÇÃO 3: Remoção do Footer -->
+    <!-- O <footer> foi completamente removido daqui -->
+    <!-- FIM DA ALTERAÇÃO 3 -->
+    
+    <!-- Modal de Autenticação (Login/Cadastro) -->
+    <div id="authModal" class="modal fixed inset-0 z-[100] bg-black bg-opacity-70 flex items-center justify-center p-4 hidden opacity-0">
+        <div class="bg-gray-800 rounded-lg shadow-xl max-w-md w-full overflow-hidden transform transition-all duration-300 scale-95" id="authModalContent">
+            <div class="p-8 relative">
+                <div class="flex justify-between items-start mb-4">
+                    <div><h2 id="auth-modal-title" class="text-2xl font-bold text-white">Acesso de Segurança</h2>
+                    <p class="text-gray-400 mt-1">Por questão de segurança, acesse novamente.</p></div>
+                    <button id="authModalCloseBtn" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+                </div>
+                <div id="auth-message" class="hidden text-white text-sm font-bold px-4 py-3 rounded-lg my-4" role="alert"></div>
+                
+                <div class="my-4">
+                    <button id="google-signin-btn" class="w-full flex justify-center items-center gap-3 bg-white text-gray-800 font-semibold py-2.5 px-4 rounded-md border border-gray-300 hover:bg-gray-50 transition duration-300">
+                    <svg class="w-5 h-5" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path><path fill="none" d="M0 0h48v48H0z"></path></g></svg>
+                        <span>Continuar com Google</span>
+                    </button>
+                </div>
+                <div class="my-4 flex items-center before:flex-1 before:border-t before:border-gray-600 before:mt-0.5 after:flex-1 after:border-t after:border-gray-600 after:mt-0.5">
+                    <p class="text-center font-semibold mx-4 text-gray-400">ou</p>
+                </div>
+                
+                <form id="auth-form">
+                    <div id="register-fields" class="hidden mb-4">
+                        <label for="name" class="block text-sm font-medium text-gray-300 mb-1">Nome Completo</label>
+                        <input type="text" id="name" class="form-input block w-full rounded-md shadow-sm text-white pl-4">
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-300 mb-1">Email</label>
+                            <input type="email" id="email" class="form-input block w-full rounded-md shadow-sm text-white pl-4" required>
+                        </div>
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-300 mb-1">Senha</label>
+                            <div class="relative">
+                            <input type="password" id="password" class="form-input block w-full rounded-md shadow-sm text-white pl-4 pr-10" required>
+                            <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white" onclick="togglePasswordVisibility('password', this)">
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                            </button>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="auth-submit-btn" type="submit" class="w-full mt-6 bg-primary text-white font-bold py-3 px-4 rounded-lg hover:bg-primary-dark transition">Entrar</button>
+                </form>
+                <p class="mt-6 text-center text-sm text-gray-400">
+                    <span id="auth-toggle-text">Não tem uma conta?</span>
+                    <a href="#" id="auth-toggle-link" class="font-medium text-primary hover:text-primary-light">Cadastre-se</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- INÍCIO DO CÓDIGO JAVASCRIPT -->
+    <!-- =============================================================== -->
+
+    <!-- Função auxiliar para mostrar/esconder senha (global) -->
+    <script>
+        function togglePasswordVisibility(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+            if (!input || !icon) return;
+
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            icon.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
+            lucide.createIcons();
+        };
+    </script>
+
+    <!-- Script principal com a lógica da aplicação e conexão com Firebase -->
+    <script type="module">
+        // Importando as bibliotecas necessárias do Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuração da sua conta do Firebase (substitua com suas chaves)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAXz9sXgMCibUB2v3arQb_F0p7rQelgyVM",
+            authDomain: "ibvetevent.firebaseapp.com",
+            projectId: "ibvetevent",
+            storageBucket: "ibvetevent.appspot.com",
+            messagingSenderId: "203858401481",
+            appId: "1:203858401481:web:28a2dff944d1f897cbd518"
+        };
+
+        // --- INICIALIZAÇÃO DO FIREBASE ---
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- VARIÁVEIS GLOBAIS ---
+        let currentUser = null;
+        let pendingAction = null;
+        let allCourses = [];
+        let allCategories = [];
+
+        // --- CÓDIGO EXECUTADO QUANDO A PÁGINA TERMINA DE CARREGAR ---
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- SELEÇÃO DOS ELEMENTOS DO HTML ---
+            const userMenu = document.getElementById('user-menu');
+            const userNameSpan = document.getElementById('user-name');
+            const userBtn = document.getElementById('user-btn');
+            const logoutMenu = document.getElementById('logout-menu');
+            const logoutBtn = document.getElementById('logout-btn');
+            const notificationBell = document.getElementById('notification-bell');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const authModal = document.getElementById('authModal');
+            const categoryFilter = document.getElementById('category-filter');
+            // INÍCIO DA ALTERAÇÃO 4: Remoção da variável do botão de login
+            // A linha 'const loginBtn' foi removida.
+            // FIM DA ALTERAÇÃO 4
+            
+            // --- LÓGICA DO MODAL DE AUTENTICAÇÃO (LOGIN/CADASTRO) ---
+            function openAuthModal() {
+                const authModalContent = document.getElementById('authModalContent');
+                authModal.classList.remove('hidden');
+                setTimeout(() => {
+                    authModal.classList.remove('opacity-0');
+                    if (authModalContent) authModalContent.classList.remove('scale-95');
+                }, 10);
+                setAuthMode(false);
+            }
+
+            function closeAuthModal() {
+                const authModalContent = document.getElementById('authModalContent');
+                authModal.classList.add('opacity-0');
+                if (authModalContent) authModalContent.classList.add('scale-95');
+                setTimeout(() => authModal.classList.add('hidden'), 300);
+            }
+            
+            let isRegisterMode = false;
+            function setAuthMode(isRegister) {
+                isRegisterMode = isRegister;
+                const registerFields = document.getElementById('register-fields');
+                const submitBtn = document.getElementById('auth-submit-btn');
+                const toggleText = document.getElementById('auth-toggle-text');
+                const toggleLink = document.getElementById('auth-toggle-link');
+                const modalTitle = document.getElementById('auth-modal-title');
+                const nameInput = document.getElementById('name');
+                
+                if (registerFields) registerFields.classList.toggle('hidden', !isRegister);
+                if (nameInput) nameInput.required = isRegister;
+                if (modalTitle) modalTitle.textContent = isRegister ? 'Crie sua Conta' : 'Acesso de Segurança';
+                if (submitBtn) submitBtn.textContent = isRegister ? 'Criar Conta' : 'Acessar';
+                if (toggleText) toggleText.textContent = isRegister ? 'Já tem uma conta?' : 'Não tem uma conta?';
+                if (toggleLink) toggleLink.textContent = isRegister ? 'Faça Login' : 'Cadastre-se';
+            }
+
+            function showAuthMessage(message, isError = true) {
+                const authMessage = document.getElementById('auth-message');
+                if (!authMessage) return;
+                authMessage.textContent = message;
+                authMessage.classList.remove('hidden');
+                authMessage.classList.toggle('bg-red-500', isError);
+                authMessage.classList.toggle('bg-green-500', !isError);
+            }
+
+            function setupAuthModalListeners() {
+                authModal.addEventListener('click', async (e) => {
+                    const target = e.target;
+                    if (target.id === 'authModalCloseBtn' || target.closest('#authModalCloseBtn')) { closeAuthModal(); }
+                    if (target.id === 'auth-toggle-link') { e.preventDefault(); setAuthMode(!isRegisterMode); }
+                    if (target.id === 'google-signin-btn' || target.closest('#google-signin-btn')) {
+                        const provider = new GoogleAuthProvider();
+                        try {
+                            const result = await signInWithPopup(auth, provider);
+                            const user = result.user;
+                            const userDocRef = doc(db, "users", user.uid);
+                            const userDocSnap = await getDoc(userDocRef);
+                            if (!userDocSnap.exists()) {
+                                await setDoc(userDocRef, { name: user.displayName, email: user.email, favorites: [] });
+                            }
+                            closeAuthModal();
+                        } catch (error) {
+                            showAuthMessage("Falha ao fazer login com o Google.");
+                            console.error("Google Auth Error:", error);
+                        }
+                    }
+                });
+
+                document.getElementById('auth-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const email = e.target.email.value;
+                    const password = e.target.password.value;
+                    const name = e.target.name ? e.target.name.value : null;
+                    try {
+                        if (isRegisterMode) {
+                            if (!name) { showAuthMessage("Por favor, preencha seu nome completo."); return; }
+                            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                            await updateProfile(userCredential.user, { displayName: name });
+                            await setDoc(doc(db, "users", userCredential.user.uid), { name, email, favorites: [], enrolled_courses: {} });
+                        } else {
+                            await signInWithEmailAndPassword(auth, email, password);
+                        }
+                        closeAuthModal();
+                    } catch (error) {
+                        showAuthMessage("Falha na autenticação. Verifique seus dados.");
+                        console.error("Auth Error:", error);
+                    }
+                });
+            }
+
+            // --- LÓGICA DE AUTENTICAÇÃO PRINCIPAL ---
+            onAuthStateChanged(auth, async (user) => {
+                currentUser = user;
+                if (user) {
+                    // SE O USUÁRIO FEZ LOGIN:
+                    const userDocRef = doc(db, "users", user.uid);
+                    const userDocSnap = await getDoc(userDocRef);
+
+                    let userName = user.email;
+                    if (userDocSnap.exists() && userDocSnap.data().name) {
+                        userName = userDocSnap.data().name;
+                    } else if (user.displayName) {
+                        userName = user.displayName;
+                    }
+                    
+                    userNameSpan.textContent = userName;
+                    userMenu.classList.remove('hidden');
+                    notificationBell.classList.remove('hidden');
+                    // INÍCIO DA ALTERAÇÃO 5: Remoção do controle do botão de login
+                    // A linha que escondia o 'loginBtn' foi removida.
+                    // FIM DA ALTERAÇÃO 5
+
+                    // Carrega os dados específicos do usuário.
+                    loadMyCourses(user.uid);
+                    loadUserStats(user.uid);
+
+                    if (pendingAction) {
+                        pendingAction();
+                        pendingAction = null;
+                    }
+
+                } else {
+                    // SE O USUÁRIO FEZ LOGOUT:
+                    userMenu.classList.add('hidden');
+                    notificationBell.classList.add('hidden');
+                    // INÍCIO DA ALTERAÇÃO 6: Remoção do controle do botão de login
+                    // A linha que mostrava o 'loginBtn' foi removida.
+                    // FIM DA ALTERAÇÃO 6
+                    
+                    // Limpa os painéis de dados do usuário.
+                    clearUserPanels();
+                }
+            });
+
+            // --- LÓGICA DE UI E NAVEGAÇÃO ---
+            if(userBtn) userBtn.addEventListener('click', () => logoutMenu.classList.toggle('hidden'));
+            if(logoutBtn) logoutBtn.addEventListener('click', (e) => { e.preventDefault(); signOut(auth); });
+            if(mobileMenuBtn) mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            // INÍCIO DA ALTERAÇÃO 7: Remoção do evento de clique do botão de login
+            // A linha 'if(loginBtn) loginBtn.addEventListener...' foi removida.
+            // FIM DA ALTERAÇÃO 7
+
+            const mainPanel = document.getElementById('main-panel');
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const backButtons = document.querySelectorAll('.back-to-main-btn, .back-to-cursos-btn');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            const switchPanel = (targetId) => {
+                const targetPanel = document.getElementById(targetId);
+                if (!targetPanel) return;
+
+                document.querySelectorAll('[id$="-panel"]').forEach(p => p.classList.add('hidden')); 
+                mainPanel.classList.add('hidden');
+                targetPanel.classList.remove('hidden');
+                window.scrollTo(0, 0); 
+            };
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetPanelId = button.dataset.target;
+                    const protectedPanels = ['meus-cursos-panel', 'desempenho-panel'];
+                    if(protectedPanels.includes(targetPanelId) && !auth.currentUser) {
+                        pendingAction = () => switchPanel(targetPanelId);
+                        openAuthModal();
+                    } else {
+                        switchPanel(targetPanelId);
+                    }
+                });
+            });
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (link.dataset.target === 'main-panel') {
+                        document.querySelectorAll('[id$="-panel"]').forEach(p => p.classList.add('hidden'));
+                        mainPanel.classList.remove('hidden');
+                    } else {
+                        switchPanel(link.dataset.target);
+                    }
+                });
+            });
+
+            backButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if(button.classList.contains('back-to-cursos-btn')) {
+                        switchPanel('nossos-cursos-panel');
+                    } else {
+                        document.querySelectorAll('[id$="-panel"]').forEach(p => p.classList.add('hidden'));
+                        mainPanel.classList.remove('hidden');
+                    }
+                });
+            });
+
+            categoryFilter.addEventListener('change', () => {
+                const selectedCategoryId = categoryFilter.value;
+                const filtered = (selectedCategoryId === 'all') 
+                    ? allCourses 
+                    : allCourses.filter(course => course.categoryId === selectedCategoryId);
+                renderCourses(filtered);
+            });
+
+            // --- FUNÇÕES PARA CARREGAR DADOS DO FIREBASE ---
+
+            const loadSiteSettings = async () => {
+                try {
+                    const settingsRef = doc(db, 'site_settings', 'config');
+                    const settingsSnap = await getDoc(settingsRef);
+                    // INÍCIO DA ALTERAÇÃO 8: Remoção da lógica da logo
+                    // O código que interagia com 'logo-container' foi removido.
+                    // FIM DA ALTERAÇÃO 8
+                } catch (error) {
+                    console.error("Erro ao carregar configurações do site:", error);
+                }
+            };
+
+            const loadCategories = async () => {
+                try {
+                    const categoriesSnapshot = await getDocs(collection(db, "course_categories"));
+                    allCategories = categoriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    categoryFilter.innerHTML = '<option value="all">Todas as Categorias</option>';
+                    allCategories.forEach(cat => {
+                        categoryFilter.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+                    });
+                } catch (error) {
+                    console.error("Erro ao carregar categorias:", error);
+                }
+            };
+
+            const loadCourses = async () => {
+                try {
+                    const coursesSnapshot = await getDocs(collection(db, "cursos"));
+                    allCourses = coursesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    renderCourses(allCourses);
+                } catch(e) {
+                    console.error("Erro ao carregar cursos:", e);
+                    document.getElementById('courses-grid').innerHTML = `<p class="col-span-full text-center text-red-400">Não foi possível carregar os cursos.</p>`;
+                }
+            };
+
+            const renderCourses = (coursesToRender) => {
+                const grid = document.getElementById('courses-grid');
+                if (coursesToRender.length === 0) {
+                    grid.innerHTML = '<p class="col-span-full text-center text-gray-400">Nenhum curso encontrado nesta categoria.</p>';
+                    return;
+                }
+                grid.innerHTML = coursesToRender.map(course => `
+                    <div class="course-card bg-gray-800 rounded-lg overflow-hidden shadow-lg flex flex-col" data-id="${course.id}">
+                        <div class="relative">
+                            <img src="${course.imageUrl || 'https://placehold.co/600x400/1e293b/ffffff?text=Curso'}" alt="Imagem do curso ${course.title}" class="w-full h-48 object-cover">
+                            ${course.tag ? `<span class="course-tag tag-${course.tag.class}">${course.tag.text}</span>` : ''}
+                        </div>
+                        <div class="p-4 flex flex-col flex-grow">
+                            <h3 class="font-bold text-lg text-white flex-grow">${course.title}</h3>
+                            <p class="text-sm text-gray-400 mt-1">${course.professor}</p>
+                            <div class="mt-4">
+                                <p class="text-2xl font-bold text-primary">R$ ${course.price.toFixed(2).replace('.', ',')}</p>
+                                <p class="text-sm text-gray-400">${course.installments}</p>
+                            </div>
+                            <button class="view-details-btn mt-4 w-full bg-primary hover:bg-primary-dark text-white font-bold py-2 px-4 rounded-lg transition-colors">Ver detalhes</button>
+                        </div>
+                    </div>
+                `).join('');
+            };
+
+            document.getElementById('courses-grid').addEventListener('click', (e) => {
+                const detailsButton = e.target.closest('.view-details-btn');
+                if (detailsButton) {
+                    const courseCard = detailsButton.closest('.course-card');
+                    const courseId = courseCard.dataset.id;
+                    const course = allCourses.find(c => c.id === courseId);
+                    if (course) {
+                        renderCourseDetails(course);
+                        switchPanel('curso-detalhes-panel');
+                    }
+                }
+            });
+
+            const renderCourseDetails = (course) => {
+                const panel = document.getElementById('curso-detalhes-panel');
+                panel.innerHTML = `
+                    <button class="back-to-cursos-btn mb-8 inline-flex items-center gap-2 text-primary hover:text-primary-light font-semibold transition-colors">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        Voltar para a lista de cursos
+                    </button>
+                    <div class="grid lg:grid-cols-3 gap-8 mb-12">
+                        <div class="lg:col-span-1">
+                            <img src="${course.imageUrl || 'https://placehold.co/600x400'}" alt="Imagem do curso" class="w-full rounded-lg shadow-lg">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <h1 class="text-3xl lg:text-4xl font-bold text-white">${course.title}</h1>
+                            <p class="mt-2 text-lg text-gray-400">${course.professor}</p>
+                            <div class="mt-6 bg-gray-800 p-6 rounded-lg">
+                                <p class="text-gray-300 text-lg">
+                                    <span class="text-3xl font-bold text-primary">R$ ${course.price.toFixed(2).replace('.', ',')}</span> à vista
+                                </p>
+                                <p>${course.installments}</p>
+                                <button class="mt-4 w-full bg-primary hover:bg-primary-dark text-white font-bold py-3 px-6 rounded-lg text-lg flex items-center justify-center gap-2">
+                                    Comprar <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="prose prose-invert max-w-none text-gray-300">
+                        <h2 class="text-white">Sobre o curso</h2>
+                        <p>${course.description || 'Descrição não disponível.'}</p>
+                        <h3 class="text-white">O que você vai aprender?</h3>
+                        <ul>${(course.topics || []).map(topic => `<li>${topic}</li>`).join('')}</ul>
+                        <div class="mt-8 text-sm text-gray-400 space-y-2">
+                            <p><i data-lucide="clock" class="inline w-4 h-4 mr-2"></i>Tempo de Acesso: ${course.accessTime || 'N/D'}</p>
+                            <p><i data-lucide="hourglass" class="inline w-4 h-4 mr-2"></i>Carga Horária: ${course.duration || 'N/D'}</p>
+                        </div>
+                    </div>`;
+                panel.querySelector('.back-to-cursos-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    switchPanel('nossos-cursos-panel');
+                });
+                lucide.createIcons();
+            };
+
+            const loadMyCourses = (userId) => {
+                const myCoursesContainer = document.getElementById('my-courses-list-content');
+                myCoursesContainer.innerHTML = '<div class="loader mx-auto my-16"></div>';
+
+                const q = query(collection(db, `users/${userId}/enrolled_courses`));
+                onSnapshot(q, (snapshot) => {
+                    if (snapshot.empty) {
+                        myCoursesContainer.innerHTML = `
+                            <div class="text-center py-16 px-6">
+                                <i data-lucide="folder-search" class="w-16 h-16 mx-auto text-gray-600"></i>
+                                <h3 class="mt-4 text-xl font-semibold text-white">Nenhum curso encontrado</h3>
+                                <p class="mt-2 text-gray-400">Você ainda não está matriculado em nenhum curso. Explore nossos cursos e comece a aprender!</p>
+                                <button class="nav-link mt-6 bg-primary hover:bg-primary-dark text-white font-bold py-3 px-6 rounded-lg" data-target="nossos-cursos-panel">
+                                    Ver Cursos Online
+                                </button>
+                            </div>`;
+                        document.querySelector('#my-courses-summary').innerHTML = '';
+                        return;
+                    }
+                    
+                    const enrolledCourses = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    let completed = 0, inProgress = 0, notStarted = 0;
+                    
+                    let html = '';
+                    enrolledCourses.forEach(enrolled => {
+                        const courseDetails = allCourses.find(c => c.id === enrolled.courseId);
+                        if (!courseDetails) return;
+
+                        if (enrolled.status === 'completed') completed++;
+                        else if (enrolled.status === 'in-progress') inProgress++;
+                        else notStarted++;
+
+                        html += `
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center p-4 border-b border-gray-700">
+                            <div class="col-span-2">
+                                <p class="font-bold text-white">${courseDetails.title}</p>
+                                <p class="text-sm text-gray-400">${courseDetails.professor}</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-full bg-gray-600 rounded-full h-2.5">
+                                    <div class="bg-primary h-2.5 rounded-full" style="width: ${enrolled.progress || 0}%"></div>
+                                </div>
+                                <p class="text-xs mt-1 text-gray-400">${enrolled.progress || 0}% concluído</p>
+                            </div>
+                            <div class="text-center">
+                                <button class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-6 rounded-lg">Acessar</button>
+                            </div>
+                        </div>`;
+                    });
+
+                    myCoursesContainer.innerHTML = html;
+
+                    document.getElementById('my-courses-summary').innerHTML = `
+                        <div class="bg-gray-800 p-4 text-center">
+                            <p class="font-semibold text-white">Concluídos <i data-lucide="check-circle-2" class="inline w-4 h-4 text-green-500"></i></p>
+                            <p class="text-2xl font-bold mt-1">${completed}</p>
+                        </div>
+                        <div class="bg-gray-800 p-4 text-center">
+                            <p class="font-semibold text-white">Em Andamento <i data-lucide="loader" class="inline w-4 h-4 text-yellow-500"></i></p>
+                            <p class="text-2xl font-bold mt-1">${inProgress}</p>
+                        </div>
+                        <div class="bg-gray-800 p-4 text-center">
+                            <p class="font-semibold text-white">Não iniciados <i data-lucide="x-circle" class="inline w-4 h-4 text-red-500"></i></p>
+                            <p class="text-2xl font-bold mt-1">${notStarted}</p>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                });
+            };
+            
+            const loadUserStats = (userId) => {
+                const statsContainer = document.getElementById('desempenho-stats-container');
+                statsContainer.innerHTML = '<div class="loader mx-auto my-16"></div>';
+                
+                const q = query(collection(db, `users/${userId}/enrolled_courses`));
+                onSnapshot(q, (snapshot) => {
+                    let totalCourses = snapshot.size;
+                    let completed = 0, inProgress = 0, notStarted = 0, totalProgress = 0;
+
+                    if (snapshot.empty) {
+                        statsContainer.innerHTML = '<p class="text-gray-500 italic text-center">Nenhuma estatística para exibir. Matricule-se em um curso!</p>';
+                        return;
+                    }
+                    
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        totalProgress += data.progress || 0;
+                        if (data.status === 'completed') completed++;
+                        else if (data.status === 'in-progress') inProgress++;
+                        else notStarted++;
+                    });
+                    
+                    const overallProgress = totalCourses > 0 ? Math.round(totalProgress / totalCourses) : 0;
+                    document.getElementById('desempenho-progress-bar').style.width = `${overallProgress}%`;
+
+                    statsContainer.innerHTML = `
+                        <h3 class="text-xl font-semibold text-white mb-6 flex items-center gap-3"><i data-lucide="bar-chart-2" class="w-6 h-6 text-primary"></i>ESTATÍSTICAS</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 text-center">
+                            <div class="bg-gray-800 p-4 rounded-lg"><p class="text-4xl font-bold text-primary">${totalCourses}</p><p class="text-sm text-gray-400 mt-1">Cursos matriculados</p></div>
+                            <div class="bg-gray-800 p-4 rounded-lg"><p class="text-4xl font-bold text-primary">${completed}</p><p class="text-sm text-gray-400 mt-1">Cursos concluídos</p></div>
+                            <div class="bg-gray-800 p-4 rounded-lg"><p class="text-4xl font-bold text-primary">${inProgress}</p><p class="text-sm text-gray-400 mt-1">Cursos em andamento</p></div>
+                            <div class="bg-gray-800 p-4 rounded-lg"><p class="text-4xl font-bold text-primary">${notStarted}</p><p class="text-sm text-gray-400 mt-1">Cursos não iniciados</p></div>
+                            <div class="bg-gray-800 p-4 rounded-lg"><p class="text-4xl font-bold text-primary">N/A</p><p class="text-sm text-gray-400 mt-1">Acessos nos últimos 30 dias</p></div>
+                            <div class="bg-gray-800 p-4 rounded-lg"><p class="text-4xl font-bold text-primary">N/A</p><p class="text-sm text-gray-400 mt-1">Nota média</p></div>
+                        </div>`;
+                });
+            };
+
+            const clearUserPanels = () => {
+                document.getElementById('my-courses-list-content').innerHTML = '';
+                document.getElementById('my-courses-summary').innerHTML = '';
+                document.getElementById('desempenho-stats-container').innerHTML = '';
+                document.getElementById('desempenho-user-name').textContent = 'Visitante';
+                document.getElementById('desempenho-progress-bar').style.width = '0%';
+            }
+
+            // --- INICIALIZAÇÃO DA PÁGINA ---
+            setupAuthModalListeners(); // Configura os eventos do modal de login
+            loadSiteSettings();
+            loadCategories();
+            loadCourses();
+            
+            const animatedElements = document.querySelectorAll('.animate-on-scroll');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            animatedElements.forEach(el => observer.observe(el));
+            
+            lucide.createIcons();
+        });
+    </script>
+    
+    <!-- Script de Proteção de Conteúdo -->
+    <script>
+      (function() {
+        document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+        document.addEventListener('keydown', function(e) {
+          if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) || (e.ctrlKey && e.key === 'U')) {
+            e.preventDefault();
+          }
+        });
+      })();
+    </script>
+</body>
+</html>
+
